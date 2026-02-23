@@ -9,6 +9,11 @@ export default function BottomNav() {
     { path: '/profile', icon: User, label: 'Profil' }
   ];
 
+  // SIHIR PEMBUNGKAM: Kalau URL-nya /login atau /admin, hancurkan komponen ini (return null)
+  if (location.pathname === '/login' || location.pathname === '/admin') {
+    return null; 
+  }
+
   return (
     <div className="fixed bottom-0 w-full max-w-md bg-white border-t border-slate-200 px-6 py-3 flex justify-between items-center z-50 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
       {navItems.map((item) => (

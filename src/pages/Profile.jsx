@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink, Star, MapPin, Loader2 } from 'lucide-react';
+import { ExternalLink, Star, MapPin, Loader2, Instagram, Github, Mail, Phone, Code } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
 export default function Profile() {
@@ -71,6 +71,87 @@ export default function Profile() {
                 <ExternalLink size={16} />
                 Portofolio
               </button>
+            </div>
+
+            {/* Social Links & Contact */}
+            <div className="border-t border-slate-100 py-6">
+              <h2 className="text-sm font-bold text-slate-800 mb-4">Kontak & Sosial Media</h2>
+              <div className="space-y-3">
+                {/* Email */}
+                {profil.email && (
+                  <a href={`mailto:${profil.email}`} className="flex items-center gap-3 p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors group">
+                    <div className="bg-white p-2.5 rounded-lg group-hover:bg-blue-50">
+                      <Mail size={18} className="text-blue-500" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-xs text-slate-500">Email</p>
+                      <p className="text-sm font-semibold text-slate-800 truncate">{profil.email}</p>
+                    </div>
+                    <ExternalLink size={16} className="text-slate-400" />
+                  </a>
+                )}
+
+                {/* Phone */}
+                {profil.phone && (
+                  <a href={`tel:${profil.phone}`} className="flex items-center gap-3 p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors group">
+                    <div className="bg-white p-2.5 rounded-lg group-hover:bg-green-50">
+                      <Phone size={18} className="text-green-500" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-xs text-slate-500">Telepon</p>
+                      <p className="text-sm font-semibold text-slate-800">{profil.phone}</p>
+                    </div>
+                    <ExternalLink size={16} className="text-slate-400" />
+                  </a>
+                )}
+
+                {/* Instagram */}
+                {profil.instagram_url && (
+                  <a href={profil.instagram_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors group">
+                    <div className="bg-white p-2.5 rounded-lg group-hover:bg-pink-50">
+                      <Instagram size={18} className="text-pink-500" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-xs text-slate-500">Instagram</p>
+                      <p className="text-sm font-semibold text-slate-800 truncate">{profil.instagram_url}</p>
+                    </div>
+                    <ExternalLink size={16} className="text-slate-400" />
+                  </a>
+                )}
+
+                {/* GitHub */}
+                {profil.github_url && (
+                  <a href={profil.github_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-colors group">
+                    <div className="bg-white p-2.5 rounded-lg group-hover:bg-slate-800 group-hover:bg-opacity-10">
+                      <Github size={18} className="text-slate-800" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-xs text-slate-500">GitHub</p>
+                      <p className="text-sm font-semibold text-slate-800 truncate">{profil.github_url}</p>
+                    </div>
+                    <ExternalLink size={16} className="text-slate-400" />
+                  </a>
+                )}
+
+                {/* Skill / Tech Stack */}
+                {profil.tech_stack && (
+                  <div className="flex items-start gap-3 p-3 bg-slate-50 rounded-xl">
+                    <div className="bg-white p-2.5 rounded-lg">
+                      <Code size={18} className="text-purple-500" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-xs text-slate-500 mb-2">Tech Stack</p>
+                      <div className="flex flex-wrap gap-2">
+                        {profil.tech_stack.split(',').map((tech, idx) => (
+                          <span key={idx} className="bg-purple-100 text-purple-700 text-xs px-2.5 py-1 rounded-full font-semibold">
+                            {tech.trim()}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Highlight Stats / Testimoni Mini (Ini bisa dibiarkan statis dulu atau dibuatkan tabel terpisah nanti jika mau) */}
