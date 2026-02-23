@@ -1,0 +1,109 @@
+import { useEffect, useState } from 'react';
+import { ChevronRight, Loader2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { supabase } from '../lib/supabase'; // Kunci Brankas
+
+export default function Home() {
+  // 1. Kotak Kosong untuk Stories dan Feeds
+  const [stories, setStories] = useState([]);
+  const [feeds, setFeeds] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // 2. Sang Utusan Bekerja Mengambil 2 Data Sekaligus
+  useEffect(() => {
+    const ambilDataHome = async () => {
+      try {
+        // Mengambil data Stories (diurutkan dari yang terlama dibuat)
+        const { data: dataStories, error: errorStories } = await supabase
+          .from('stories')
+          .select('*')
+          .order('created_at', { ascending: true });
+
+        if (errorStories) throw errorStories;
+        
+        // Mengambil data Feeds (diurutkan dari yang terbaru)
+        const { data: dataFeeds, error: errorFeeds } = await supabase
+          .from('feeds')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (errorFeeds) throw errorFeeds;
+
+        // Taruh di Kotak Kosong
+        setStories(dataStories);
+        setFeeds(dataFeeds);
+      } catch (error) {
+        console.error("Gagal mengambil data Home:", error.message);
+      } finally {
+        setLoading(false); // Matikan loading setelah utusan kembali
+      }
+    };
+
+    ambilDataHome();
+  }, []);
+
+  return (
+    <div className="bg-slate-50 min-h-screen pb-6">
+      
+      {/* Header Ala IG */}
+      <div className="bg-white px-4 py-3 border-b border-slate-100 flex justify-between items-center sticky top-0 z-10">
+        <h1 className="text-xl font-black text-slate-900 font-serif italic">CreatorSpace</h1>
+      </div>
+
+      {loading ? (
+        <div className="flex justify-center items-center py-32">
+          <Loader2 className="animate-spin text-teal-500" size={32} />
+        </div>
+      ) : (
+        <>
+          {/* Story Highlights (Bisa di-scroll ke samping) */}
+          <div className="bg-white py-4 px-2 border-b border-slate-100">
+            <div className="flex gap-4 overflow-x-auto pb-2 px-2" style={{ scrollbarWidth: 'none' }}>
+              {stories.map(story => (
+                <div key={story.id} className="flex flex-col items-center gap-1 flex-shrink-0 cursor-pointer hover:scale-105 transition-transform">
+                  <div className="w-16 h-16 rounded-full p-[2px] bg-gradient-to-tr from-yellow-400 to-fuchsia-600">
+                    <img src={story.image_url} alt={story.name} className="w-full h-full rounded-full border-2 border-white object-cover" />
+                  </div>
+                  <span className="text-[10px] font-semibold text-slate-700">{story.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Feed Highlights */}
+          <div className="flex flex-col gap-4 mt-2">
+            {feeds.map(feed => (
+              <div key={feed.id} className="bg-white border-y border-slate-100 pb-4">
+                {/* Header Postingan */}
+                <div className="px-4 py-3 flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full bg-teal-500 text-white flex items-center justify-center text-xs font-bold">
+                    {feed.author.charAt(0)}
+                  </div>
+                  <span className="font-bold text-sm text-slate-800">{feed.author}</span>
+                </div>
+                {/* Gambar Postingan */}
+                <img src={feed.image_url} alt={feed.title} className="w-full aspect-[4/3] object-cover" />
+                {/* Caption */}
+                <div className="px-4 pt-3">
+                  <p className="text-sm text-slate-800"><span className="font-bold mr-2">{feed.author}</span>{feed.title}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* Quick Action ke Katalog (Tetap Muncul Meski Loading) */}
+      <div className="p-4 mt-2">
+         <Link to="/katalog" className="flex items-center justify-between bg-slate-900 text-white p-4 rounded-xl shadow-sm hover:bg-slate-800 active:scale-95 transition-all">
+            <div>
+              <div className="font-bold text-sm">Lihat Semua Karya</div>
+              <div className="text-xs text-slate-300">Jelajahi galeri lengkapku</div>
+            </div>
+            <ChevronRight size={20} className="text-teal-400" />
+         </Link>
+      </div>
+
+    </div>
+  );
+}
